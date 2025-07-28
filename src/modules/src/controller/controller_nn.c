@@ -55,9 +55,9 @@ void controllerNN(control_t *control,
     input[9] = state->attitudeQuaternion.z;
 
     // gyro
-    input[10] = sensors->gyro.x;
-    input[11] = sensors->gyro.y;
-    input[12] = sensors->gyro.z;
+    input[10] = sensors->gyro.x * 3.14159f / 180.0f; // Convert to radians
+    input[11] = sensors->gyro.y * 3.14159f / 180.0f;
+    input[12] = sensors->gyro.z * 3.14159f / 180.0f;
 
     // Call the neural network inference function (to be implemented)
     float output[4];

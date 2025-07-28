@@ -41,3 +41,16 @@ void forward(float *input, float *output) {
         output[i] = 1 - 2 / (expf(2*output[i]) + 1);
     }
 }
+
+int main() {
+    float input[13] = {0};
+    float output[4];
+    input[2] = 1.0f;
+    input[6] = 1.0f;
+    forward(input, output);
+    for (int i = 0; i < 4; i++) {
+        printf("output[%d] = %f\n", i, output[i]);
+    }
+
+    return 0;
+}
