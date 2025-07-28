@@ -132,6 +132,11 @@ void powerDistribution(const control_t *control, motors_thrust_uncapped_t* motor
     case controlModeForce:
       powerDistributionForce(control, motorThrustUncapped);
       break;
+    case controlModeDirect:
+      motorThrustUncapped->motors.m1 = control->motor_pwm.m1;
+      motorThrustUncapped->motors.m2 = control->motor_pwm.m2;
+      motorThrustUncapped->motors.m3 = control->motor_pwm.m3;
+      motorThrustUncapped->motors.m4 = control->motor_pwm.m4;
     default:
       // Nothing here
       break;

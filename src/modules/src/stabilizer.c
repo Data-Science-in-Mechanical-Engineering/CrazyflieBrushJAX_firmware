@@ -218,6 +218,19 @@ static void batteryCompensation(const motors_thrust_uncapped_t* motorThrustUncap
   }
 }
 
+static void batteryCompensationDirect(const motors_thrust_uncapped_t* motorThrustUncapped, motors_thrust_uncapped_t* motorThrustBatCompUncapped)
+{
+  // Low pass on the BatteryVoltage
+  float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
+  static float supplyVoltage = 4.2;
+  supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
+
+  for (int motor = 0; motor < STABILIZER_NR_OF_MOTORS; motor++)
+  {
+    motorThrustBatCompUncapped->list[motor] = (int32_t) (4.2f / supplyVoltage * motorThrustUncapped->list[motor]);
+  }
+}
+
 static void setMotorRatios(const motors_thrust_pwm_t* motorPwm)
 {
   motorsSetRatio(MOTOR_M1, motorPwm->motors.m1);
@@ -254,7 +267,12 @@ static void logCapWarning(const bool isCapped) {
 
 static void controlMotors(const control_t* control) {
   powerDistribution(control, &motorThrustUncapped);
-  batteryCompensation(&motorThrustUncapped, &motorThrustBatCompUncapped);
+  if (control-> controlMode != controlModeDirect) {
+    batteryCompensation(&motorThrustUncapped, &motorThrustBatCompUncapped);
+  } else {
+    // In direct control mode, we do only apply battery compensation and do not do the cubic fit.
+    batteryCompensationDirect(&motorThrustUncapped, &motorThrustBatCompUncapped);
+  }
   const bool isCapped = powerDistributionCap(&motorThrustBatCompUncapped, &motorPwm);
   logCapWarning(isCapped);
   setMotorRatios(&motorPwm);
