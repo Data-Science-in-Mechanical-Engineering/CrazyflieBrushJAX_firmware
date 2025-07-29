@@ -6,6 +6,9 @@
 
 bool isInit = false;
 
+float input_1[4];
+float input_2[4];
+
 static inline int16_t saturateSignedInt16(float in)
 {
   // don't use INT16_MIN, because later we may negate it, which won't work for that value.
@@ -37,7 +40,7 @@ void controllerNN(control_t *control,
                  const state_t *state,
                  const stabilizerStep_t stabilizerStep)
 {
-    float input[13];
+    float input[21];
     // position
     input[0] = state->position.x - setpoint->position.x;
     input[1] = state->position.y - setpoint->position.y;
@@ -59,6 +62,16 @@ void controllerNN(control_t *control,
     input[11] = sensors->gyro.y * 3.14159f / 180.0f;
     input[12] = sensors->gyro.z * 3.14159f / 180.0f;
 
+    input[13] = input_1[0];
+    input[14] = input_1[1];
+    input[15] = input_1[2];
+    input[16] = input_1[3];
+
+    input[17] = input_2[0];
+    input[18] = input_2[1];
+    input[19] = input_2[2];
+    input[20] = input_2[3];
+
     // Call the neural network inference function (to be implemented)
     float output[4];
 
@@ -69,4 +82,14 @@ void controllerNN(control_t *control,
     control->motor_pwm.m2 = saturateSignedInt16(output[1] * 100000);
     control->motor_pwm.m3 = saturateSignedInt16(output[2] * 100000);
     control->motor_pwm.m4 = saturateSignedInt16(output[3] * 100000);
+
+    input_2[0] = input_1[0];
+    input_2[1] = input_1[1];
+    input_2[2] = input_1[2];
+    input_2[3] = input_1[3];
+
+    input_1[0] = output[0];
+    input_1[1] = output[1]; 
+    input_1[2] = output[2];
+    input_1[3] = output[3];
 }
