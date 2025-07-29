@@ -3,23 +3,22 @@
 log   # file name
 0     # enable on startup (0/1)
 on:fixedFrequency
-250     # frequency
+500     # frequency
 1     # mode (0: disabled, 1: synchronous stabilizer, 2: asynchronous)
-acc.x
-acc.y
-acc.z
+stabilizer.pwm_m1
+stabilizer.pwm_m2
+stabilizer.pwm_m3
+stabilizer.pwm_m4
+stateEstimate.x
+stateEstimate.y
+stateEstimate.z
+stateEstimate.vx
+stateEstimate.vy
+stateEstimate.vz
+stateEstimate.qw
+stateEstimate.qx
+stateEstimate.qy
+stateEstimate.qz
 gyro.x
 gyro.y
 gyro.z
-baro.asl
-baro.temp
-baro.pressure
-stabilizer.roll
-stabilizer.pitch
-stabilizer.yaw
-stabilizer.thrust
-ctrltarget.roll
-ctrltarget.pitch
-ctrltarget.yaw
-range.zrange
-on:activeMarkerModeChanged

@@ -567,6 +567,22 @@ LOG_ADD(LOG_FLOAT, yaw, &state.attitude.yaw)
  */
 LOG_ADD(LOG_FLOAT, thrust, &control.thrust)
 /**
+ * @brief Current pwm m1
+ */
+LOG_ADD(LOG_UINT16, pwm_m1, &control.motor_pwm.m1)
+/**
+ * @brief Current pwm m2
+ */
+LOG_ADD(LOG_UINT16, pwm_m2, &control.motor_pwm.m2)
+/**
+ * @brief Current pwm m3
+ */
+LOG_ADD(LOG_UINT16, pwm_m3, &control.motor_pwm.m3)
+/**
+ * @brief Current pwm m3
+ */
+LOG_ADD(LOG_UINT16, pwm_m4, &control.motor_pwm.m4)
+/**
  * @brief Rate of stabilizer loop
  */
 STATS_CNT_RATE_LOG_ADD(rtStab, &stabilizerRate)

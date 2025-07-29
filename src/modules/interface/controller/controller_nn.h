@@ -5,7 +5,7 @@
 #include "controller.h"
 
 
-void controllerNNInit(const float updateDt);
+void controllerNNInit();
 
 bool controllerNNTest();
 
