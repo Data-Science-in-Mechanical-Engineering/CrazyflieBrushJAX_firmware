@@ -20,7 +20,7 @@ void forward(float *input, float *output) {
     float *current_input = buffer1;
     float *current_output = buffer2;
     float *temp;
-        fc_layer(input, buffer1, hidden_0_kernel, hidden_0_bias, 21, 32, 1);
+        fc_layer(input, buffer1, hidden_0_kernel, hidden_0_bias, 13, 32, 1);
     fc_layer(current_input, current_output, hidden_1_kernel, hidden_1_bias, 32, 32, 1);
       temp = current_input;
       current_input = current_output;
@@ -40,17 +40,4 @@ void forward(float *input, float *output) {
     for (int i = 0; i < 4; i++) {
         output[i] = 1 - 2 / (expf(2*output[i]) + 1);
     }
-}
-
-int main() {
-    float input[13] = {0};
-    float output[4];
-    input[2] = 1.0f;
-    input[6] = 1.0f;
-    forward(input, output);
-    for (int i = 0; i < 4; i++) {
-        printf("output[%d] = %f\n", i, output[i]);
-    }
-
-    return 0;
 }
