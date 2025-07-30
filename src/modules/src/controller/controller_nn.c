@@ -46,12 +46,12 @@ void controllerNN(control_t *control,
                  const state_t *state,
                  const stabilizerStep_t stabilizerStep)
 {
-  control->controlMode = controlModeDirect;
-  control->motor_pwm.m1 = 0;
-  control->motor_pwm.m2 = 0;
-  control->motor_pwm.m3 = 0;
-  control->motor_pwm.m4 = param_m4_;
-  return;
+  // control->controlMode = controlModeDirect;
+  // control->motor_pwm.m1 = 0;
+  // control->motor_pwm.m2 = 0;
+  // control->motor_pwm.m3 = 0;
+  // control->motor_pwm.m4 = param_m4_;
+  // return;
   if (counter == 0) {
     float input[21];
     // position
@@ -111,7 +111,7 @@ void controllerNN(control_t *control,
     memcpy(control, &current_control, sizeof(control_t));
   }
   counter++;
-  counter %= 10;
+  counter %= 1;
 }
 
 PARAM_GROUP_START(pwm)
