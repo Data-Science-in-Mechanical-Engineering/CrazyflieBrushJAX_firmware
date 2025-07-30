@@ -1,12 +1,19 @@
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h> // memcpy
 
 #include "controller.h"
 #include "nn.h"
+#include "param.h"
 
 static bool isInit = false;
+static int counter = 0;
 static float input_1[4];
 static float input_2[4];
+
+static uint16_t param_m4_ = 20000; // Default value for motor 4 PWM
+
+static control_t current_control;
 
 static inline int16_t saturateUnsignedInt16(float in)
 {
@@ -39,6 +46,13 @@ void controllerNN(control_t *control,
                  const state_t *state,
                  const stabilizerStep_t stabilizerStep)
 {
+  control->controlMode = controlModeDirect;
+  control->motor_pwm.m1 = 0;
+  control->motor_pwm.m2 = 0;
+  control->motor_pwm.m3 = 0;
+  control->motor_pwm.m4 = param_m4_;
+  return;
+  if (counter == 0) {
     float input[21];
     // position
     input[0] = state->position.x - setpoint->position.x;
@@ -57,9 +71,9 @@ void controllerNN(control_t *control,
     input[9] = state->attitudeQuaternion.z;
 
     // gyro
-    input[10] = sensors->gyro.x * 3.14159f / 180.0f; // Convert to radians
-    input[11] = sensors->gyro.y * 3.14159f / 180.0f;
-    input[12] = sensors->gyro.z * 3.14159f / 180.0f;
+    input[10] = sensors->gyro.x * 3.1415926535f / 180.0f; // Convert to radians
+    input[11] = sensors->gyro.y * 3.1415926535f / 180.0f;
+    input[12] = sensors->gyro.z * 3.1415926535f / 180.0f;
 
     input[13] = input_1[0];
     input[14] = input_1[1];
@@ -91,4 +105,19 @@ void controllerNN(control_t *control,
     input_1[1] = output[1]; 
     input_1[2] = output[2];
     input_1[3] = output[3];
+
+    memcpy(&current_control, control, sizeof(control_t));
+  } else {
+    memcpy(control, &current_control, sizeof(control_t));
+  }
+  counter++;
+  counter %= 10;
 }
+
+PARAM_GROUP_START(pwm)
+/**
+ * @brief Proportional gain for the PID roll controller
+ */
+PARAM_ADD(PARAM_UINT16 | PARAM_PERSISTENT, pwm_m4, &param_m4_)
+
+PARAM_GROUP_STOP(pwm)
