@@ -111,7 +111,7 @@ void controllerNN(control_t *control,
     memcpy(control, &current_control, sizeof(control_t));
   }
   counter++;
-  counter %= 1;
+  counter %= 4;
 }
 
 PARAM_GROUP_START(pwm)
