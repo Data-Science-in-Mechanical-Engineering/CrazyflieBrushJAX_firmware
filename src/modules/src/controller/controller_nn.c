@@ -91,27 +91,27 @@ void controllerNN(control_t *control,
     forward(input, output);
 
     control->controlMode = controlModeDirect;
-    control->motor_pwm.m1 = saturateUnsignedInt16(output[0] * 100000);
-    control->motor_pwm.m2 = saturateUnsignedInt16(output[1] * 100000);
-    control->motor_pwm.m3 = saturateUnsignedInt16(output[2] * 100000);
-    control->motor_pwm.m4 = saturateUnsignedInt16(output[3] * 100000);
+    control->motor_pwm.m1 = saturateUnsignedInt16(output[0] * UINT16_MAX);
+    control->motor_pwm.m2 = saturateUnsignedInt16(output[1] * UINT16_MAX);
+    control->motor_pwm.m3 = saturateUnsignedInt16(output[2] * UINT16_MAX);
+    control->motor_pwm.m4 = saturateUnsignedInt16(output[3] * UINT16_MAX);
 
     input_2[0] = input_1[0];
     input_2[1] = input_1[1];
     input_2[2] = input_1[2];
     input_2[3] = input_1[3];
 
-    input_1[0] = output[0];
-    input_1[1] = output[1]; 
-    input_1[2] = output[2];
-    input_1[3] = output[3];
+    input_1[0] = output[0] * 4 / 3;
+    input_1[1] = output[1] * 4 / 3; 
+    input_1[2] = output[2] * 4 / 3;
+    input_1[3] = output[3] * 4 / 3;
 
     memcpy(&current_control, control, sizeof(control_t));
   } else {
     memcpy(control, &current_control, sizeof(control_t));
   }
   counter++;
-  counter %= 4;
+  counter %= 1;
 }
 
 PARAM_GROUP_START(pwm)

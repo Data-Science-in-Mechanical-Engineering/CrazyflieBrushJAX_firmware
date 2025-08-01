@@ -71,6 +71,10 @@ static motors_thrust_uncapped_t motorThrustUncapped;
 static motors_thrust_uncapped_t motorThrustBatCompUncapped;
 static motors_thrust_pwm_t motorPwm;
 
+// Low pass on the BatteryVoltage
+float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
+static float supplyVoltage = 4.2;
+
 // For scratch storage - never logged or passed to other subsystems.
 static setpoint_t tempSetpoint;
 
@@ -208,8 +212,8 @@ bool stabilizerTest(void)
 static void batteryCompensation(const motors_thrust_uncapped_t* motorThrustUncapped, motors_thrust_uncapped_t* motorThrustBatCompUncapped)
 {
   // Low pass on the BatteryVoltage
-  float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
-  static float supplyVoltage = 4.2;
+  // float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
+  // static float supplyVoltage = 4.2;
   supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
 
   for (int motor = 0; motor < STABILIZER_NR_OF_MOTORS; motor++)
@@ -220,9 +224,6 @@ static void batteryCompensation(const motors_thrust_uncapped_t* motorThrustUncap
 
 static void batteryCompensationDirect(const motors_thrust_uncapped_t* motorThrustUncapped, motors_thrust_uncapped_t* motorThrustBatCompUncapped)
 {
-  // Low pass on the BatteryVoltage
-  float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
-  static float supplyVoltage = 4.2;
   supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
 
   for (int motor = 0; motor < STABILIZER_NR_OF_MOTORS; motor++)
