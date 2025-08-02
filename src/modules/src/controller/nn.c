@@ -15,12 +15,12 @@ static void fc_layer(float *input, float *output, const float *kernel, const flo
 }
 
 void forward(float *input, float *output) {
-    float buffer1[32]; // Adjust size as needed
-    float buffer2[32]; // Adjust size as needed
+    float buffer1[128]; // Adjust size as needed
+    float buffer2[128]; // Adjust size as needed
     float *current_input = buffer1;
     float *current_output = buffer2;
     float *temp;
-        fc_layer(input, buffer1, hidden_0_kernel, hidden_0_bias, 13, 32, 1);
+        fc_layer(input, buffer1, hidden_0_kernel, hidden_0_bias, 78, 32, 1);
     fc_layer(current_input, current_output, hidden_1_kernel, hidden_1_bias, 32, 32, 1);
       temp = current_input;
       current_input = current_output;

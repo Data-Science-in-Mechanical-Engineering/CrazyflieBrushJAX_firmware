@@ -15,6 +15,8 @@ static uint16_t param_m4_ = 20000; // Default value for motor 4 PWM
 
 static control_t current_control;
 
+static float input[13 * 6] = {0.0f};
+
 static inline int16_t saturateUnsignedInt16(float in)
 {
   // don't use INT16_MIN, because later we may negate it, which won't work for that value.
@@ -53,7 +55,11 @@ void controllerNN(control_t *control,
   // control->motor_pwm.m4 = param_m4_;
   // return;
   if (counter == 0) {
-    float input[21];
+    // rotate the input buffer - use signed int to avoid infinite loop
+    for (int16_t i = 5 * 13 - 1; i >= 0; i--) {
+      input[i+13] = input[i];
+    }
+
     // position
     input[0] = state->position.x - setpoint->position.x;
     input[1] = state->position.y - setpoint->position.y;
@@ -75,18 +81,18 @@ void controllerNN(control_t *control,
     input[11] = sensors->gyro.y * 3.1415926535f / 180.0f;
     input[12] = sensors->gyro.z * 3.1415926535f / 180.0f;
 
-    input[13] = input_1[0];
-    input[14] = input_1[1];
-    input[15] = input_1[2];
-    input[16] = input_1[3];
+    // input[13] = input_1[0];
+    // input[14] = input_1[1];
+    // input[15] = input_1[2];
+    // input[16] = input_1[3];
 
-    input[17] = input_2[0];
-    input[18] = input_2[1];
-    input[19] = input_2[2];
-    input[20] = input_2[3];
+    // input[17] = input_2[0];
+    // input[18] = input_2[1];
+    // input[19] = input_2[2];
+    // input[20] = input_2[3];
 
-    // Call the neural network inference function (to be implemented)
-    float output[4];
+    // Call the neural network inference function
+    float output[16];  // The network outputs 16 values from the final layer
 
     forward(input, output);
 
@@ -111,7 +117,7 @@ void controllerNN(control_t *control,
     memcpy(control, &current_control, sizeof(control_t));
   }
   counter++;
-  counter %= 1;
+  counter %= 4;
 }
 
 PARAM_GROUP_START(pwm)
