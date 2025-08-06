@@ -97,10 +97,10 @@ void controllerNN(control_t *control,
     forward(input, output);
 
     control->controlMode = controlModeDirect;
-    control->motor_pwm.m1 = saturateUnsignedInt16(output[0] * UINT16_MAX);
-    control->motor_pwm.m2 = saturateUnsignedInt16(output[1] * UINT16_MAX);
-    control->motor_pwm.m3 = saturateUnsignedInt16(output[2] * UINT16_MAX);
-    control->motor_pwm.m4 = saturateUnsignedInt16(output[3] * UINT16_MAX);
+    control->motor_pwm.m1 = saturateUnsignedInt16(((output[0] + 1) / 2.0) * UINT16_MAX);
+    control->motor_pwm.m2 = saturateUnsignedInt16(((output[1] + 1) / 2.0) * UINT16_MAX);
+    control->motor_pwm.m3 = saturateUnsignedInt16(((output[2] + 1) / 2.0) * UINT16_MAX);
+    control->motor_pwm.m4 = saturateUnsignedInt16(((output[3] + 1) / 2.0) * UINT16_MAX);
 
     input_2[0] = input_1[0];
     input_2[1] = input_1[1];
