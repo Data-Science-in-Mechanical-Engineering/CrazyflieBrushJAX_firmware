@@ -77,6 +77,8 @@
   #include "cpxlink.h"
 #endif
 
+#include "_dsme_emergencystop.h"
+
 /* Private variable */
 static bool selftestPassed;
 static uint8_t dumpAssertInfo = 0;
@@ -143,6 +145,8 @@ void systemInit(void)
   buzzerInit();
   peerLocalizationInit();
 
+  emStopTaskInit(); // Emergency Stop init
+
 #ifdef CONFIG_APP_ENABLE
   appInit();
 #endif
@@ -158,6 +162,7 @@ bool systemTest()
   pass &= pmTest();
   pass &= workerTest();
   pass &= buzzerTest();
+  pass &= emStopTaskTest();
   return pass;
 }
 
