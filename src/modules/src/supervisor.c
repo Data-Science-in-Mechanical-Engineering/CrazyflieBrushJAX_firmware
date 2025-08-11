@@ -219,6 +219,7 @@ static bool isFlyingCheck(SupervisorMem_t* this, const uint32_t tick) {
 // significant thrust when accidentally crashing into walls or the ground.
 //
 static bool isTumbledCheck(SupervisorMem_t* this, const sensorData_t *data, const uint32_t tick) {
+  return false;
   const float freeFallThreshold = 0.1;
 
   const float acceptedTiltAccZ = SUPERVISOR_TUMBLE_CHECK_ACCEPTED_TILT_ACCZ;  // 60 degrees tilt (when stationary)

@@ -99,6 +99,8 @@
 #include "debug.h"
 #include "cfassert.h"
 
+#include "_dsme_emergencystop.h"
+
 
 // #define KALMAN_USE_BARO_UPDATE
 
@@ -316,9 +318,11 @@ static void updateQueuedMeasurements(const uint32_t nowMs, const bool quadIsFlyi
         }
         break;
       case MeasurementTypePosition:
+        emStopTaskEnqueueInput(1);
         kalmanCoreUpdateWithPosition(&coreData, &m.data.position);
         break;
       case MeasurementTypePose:
+      emStopTaskEnqueueInput(1);
         kalmanCoreUpdateWithPose(&coreData, &m.data.pose);
         break;
       case MeasurementTypeDistance:
