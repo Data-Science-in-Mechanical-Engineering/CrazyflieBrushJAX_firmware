@@ -15,7 +15,8 @@ static uint16_t param_m4_ = 20000; // Default value for motor 4 PWM
 
 static control_t current_control;
 
-static float input[13 * 6] = {0.0f};
+#define NUM_NN_INPUTS (13 * 6 + 3)
+static float input[NUM_NN_INPUTS] = {0.0f};
 
 static inline int16_t saturateUnsignedInt16(float in)
 {
@@ -61,9 +62,9 @@ void controllerNN(control_t *control,
     }
 
     // position
-    input[0] = state->position.x - setpoint->position.x;
-    input[1] = state->position.y - setpoint->position.y;
-    input[2] = state->position.z - setpoint->position.z + 1;
+    input[0] = state->position.x;
+    input[1] = state->position.y;
+    input[2] = state->position.z;
 
     // velocity
     input[3] = state->velocity.x;
@@ -80,6 +81,14 @@ void controllerNN(control_t *control,
     input[10] = sensors->gyro.x * 3.1415926535f / 180.0f; // Convert to radians
     input[11] = sensors->gyro.y * 3.1415926535f / 180.0f;
     input[12] = sensors->gyro.z * 3.1415926535f / 180.0f;
+
+    input[13* 6 + 0] = setpoint->position.x;
+    input[13* 6 + 1] = setpoint->position.y;
+    input[13* 6 + 2] = setpoint->position.z;
+
+    for (int i = 0; i < NUM_NN_INPUTS; i++) {
+      input[i] = (input[i] - input_mean[i]) / input_std[i];
+    }
 
     // input[13] = input_1[0];
     // input[14] = input_1[1];
