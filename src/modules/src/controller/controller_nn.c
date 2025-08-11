@@ -2,6 +2,8 @@
 #include <stdint.h>
 #include <string.h> // memcpy
 
+#include "pm.h"
+
 #include "controller.h"
 #include "nn.h"
 #include "param.h"
@@ -15,7 +17,11 @@ static uint16_t param_m4_ = 20000; // Default value for motor 4 PWM
 
 static control_t current_control;
 
-#define NUM_NN_INPUTS (13 * 6 + 3)
+// Low pass on the BatteryVoltage
+float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
+static float supplyVoltage = 4.2;
+
+#define NUM_NN_INPUTS (13 * 6 + 3 + 1)
 static float input[NUM_NN_INPUTS] = {0.0f};
 static float input_normalized[NUM_NN_INPUTS] = {0.0f};
 
@@ -86,6 +92,9 @@ void controllerNN(control_t *control,
     input[13* 6 + 0] = setpoint->position.x;
     input[13* 6 + 1] = setpoint->position.y;
     input[13* 6 + 2] = setpoint->position.z;
+
+    supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
+    input[13* 6 + 3] = 4.2f / supplyVoltage;
 
     for (int i = 0; i < NUM_NN_INPUTS; i++) {
       input_normalized[i] = (input[i] - input_mean[i]) / input_std[i];
