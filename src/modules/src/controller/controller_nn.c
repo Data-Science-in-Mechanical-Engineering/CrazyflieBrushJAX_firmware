@@ -17,6 +17,7 @@ static control_t current_control;
 
 #define NUM_NN_INPUTS (13 * 6 + 3)
 static float input[NUM_NN_INPUTS] = {0.0f};
+static float input_normalized[NUM_NN_INPUTS] = {0.0f};
 
 static inline int16_t saturateUnsignedInt16(float in)
 {
@@ -87,7 +88,7 @@ void controllerNN(control_t *control,
     input[13* 6 + 2] = setpoint->position.z;
 
     for (int i = 0; i < NUM_NN_INPUTS; i++) {
-      input[i] = (input[i] - input_mean[i]) / input_std[i];
+      input_normalized[i] = (input[i] - input_mean[i]) / input_std[i];
     }
 
     // input[13] = input_1[0];
@@ -103,7 +104,7 @@ void controllerNN(control_t *control,
     // Call the neural network inference function
     float output[16];  // The network outputs 16 values from the final layer
 
-    forward(input, output);
+    forward(input_normalized, output);
 
     control->controlMode = controlModeDirect;
     control->motor_pwm.m1 = saturateUnsignedInt16(((output[0] + 1) / 2.0f) * UINT16_MAX);
