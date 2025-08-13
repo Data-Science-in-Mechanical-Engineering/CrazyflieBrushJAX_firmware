@@ -21,7 +21,7 @@ static control_t current_control;
 static float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
 static float supplyVoltage = 4.2;
 
-#define NUM_NN_INPUTS (13 * 6 + 3 + 1)
+#define NUM_NN_INPUTS (15 * 6 + 10 * 4 + 3 + 1)
 static float input[NUM_NN_INPUTS] = {0.0f};
 static float input_normalized[NUM_NN_INPUTS] = {0.0f};
 
@@ -64,8 +64,8 @@ void controllerNN(control_t *control,
   // return;
   if (counter == 0) {
     // rotate the input buffer - use signed int to avoid infinite loop
-    for (int16_t i = 5 * 13 - 1; i >= 0; i--) {
-      input[i+13] = input[i];
+    for (int16_t i = 5 * 15 - 1; i >= 0; i--) {
+      input[i+15] = input[i];
     }
 
     // position
@@ -121,15 +121,14 @@ void controllerNN(control_t *control,
     control->motor_pwm.m3 = saturateUnsignedInt16(((output[2] + 1) / 2.0f) * UINT16_MAX);
     control->motor_pwm.m4 = saturateUnsignedInt16(((output[3] + 1) / 2.0f) * UINT16_MAX);
 
-    input_2[0] = input_1[0];
-    input_2[1] = input_1[1];
-    input_2[2] = input_1[2];
-    input_2[3] = input_1[3];
+    for (int16_t i = 6 * 15 + 10*4 - 1; i>= 6 * 15; i--) {
+      input[i+4] = input[i];
+    }
 
-    input_1[0] = output[0] * 4 / 3;
-    input_1[1] = output[1] * 4 / 3; 
-    input_1[2] = output[2] * 4 / 3;
-    input_1[3] = output[3] * 4 / 3;
+    input[6 * 15 + 0] = ((output[0] + 1) / 2.0f);
+    input[6 * 15 + 1] = ((output[1] + 1) / 2.0f);
+    input[6 * 15 + 2] = ((output[2] + 1) / 2.0f);
+    input[6 * 15 + 3] = ((output[3] + 1) / 2.0f);
 
     memcpy(&current_control, control, sizeof(control_t));
   } else {
