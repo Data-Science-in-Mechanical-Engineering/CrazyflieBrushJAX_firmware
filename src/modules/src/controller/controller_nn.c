@@ -10,8 +10,6 @@
 
 static bool isInit = false;
 static int counter = 0;
-static float input_1[4];
-static float input_2[4];
 
 static uint16_t param_m4_ = 20000; // Default value for motor 4 PWM
 
@@ -79,22 +77,31 @@ void controllerNN(control_t *control,
     input[5] = state->velocity.z; 
     
     // quaternions
-    input[6] = state->attitudeQuaternion.w;
-    input[7] = state->attitudeQuaternion.x;
-    input[8] = state->attitudeQuaternion.y;
-    input[9] = state->attitudeQuaternion.z;
+    // Convert quaternions to rotation matrix elements
+    float w = state->attitudeQuaternion.w;
+    float x = state->attitudeQuaternion.x;
+    float y = state->attitudeQuaternion.y;
+    float z = state->attitudeQuaternion.z;
+
+    // First two columns of rotation matrix (3x3 matrix)
+    input[6] = 1.0f - 2.0f * (y * y + z * z);  // R11 (column 1, row 1)
+    input[7] = 2.0f * (x * y - w * z);         // R12 (column 2, row 1)
+    input[8] = 2.0f * (x * y + z * w);         // R21 (column 1, row 2)
+    input[9] = 1.0f - 2.0f * (x * x + z * z); // R22 (column 2, row 2)
+    input[10] = 2.0f * (x * z - w * y);         // R31 (column 1, row 3)
+    input[11] = 2.0f * (y * z + w * x);        // R32 (column 2, row 3)
 
     // gyro
-    input[10] = sensors->gyro.x * 3.1415926535f / 180.0f; // Convert to radians
-    input[11] = sensors->gyro.y * 3.1415926535f / 180.0f;
-    input[12] = sensors->gyro.z * 3.1415926535f / 180.0f;
+    input[12] = sensors->gyro.x * 3.1415926535f / 180.0f; // Convert to radians
+    input[13] = sensors->gyro.y * 3.1415926535f / 180.0f;
+    input[14] = sensors->gyro.z * 3.1415926535f / 180.0f;
 
-    input[13* 6 + 0] = setpoint->position.x;
-    input[13* 6 + 1] = setpoint->position.y;
-    input[13* 6 + 2] = setpoint->position.z;
+    input[NUM_NN_INPUTS-4] = setpoint->position.x;
+    input[NUM_NN_INPUTS-3] = setpoint->position.y;
+    input[NUM_NN_INPUTS-2] = setpoint->position.z;
 
     supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
-    input[13* 6 + 3] = 4.2f / supplyVoltage;
+    input[NUM_NN_INPUTS-1] = 4.2f / supplyVoltage;
 
     for (int i = 0; i < NUM_NN_INPUTS; i++) {
       input_normalized[i] = (input[i] - input_mean[i]) / input_std[i];
@@ -121,7 +128,7 @@ void controllerNN(control_t *control,
     control->motor_pwm.m3 = saturateUnsignedInt16(((output[2] + 1) / 2.0f) * UINT16_MAX);
     control->motor_pwm.m4 = saturateUnsignedInt16(((output[3] + 1) / 2.0f) * UINT16_MAX);
 
-    for (int16_t i = 6 * 15 + 10*4 - 1; i>= 6 * 15; i--) {
+    for (int16_t i = 6 * 15 + 9*4 - 1; i>= 6 * 15; i--) {
       input[i+4] = input[i];
     }
 
