@@ -72,7 +72,7 @@ static motors_thrust_uncapped_t motorThrustBatCompUncapped;
 static motors_thrust_pwm_t motorPwm;
 
 // Low pass on the BatteryVoltage
-float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
+static float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
 static float supplyVoltage = 4.2;
 
 // For scratch storage - never logged or passed to other subsystems.

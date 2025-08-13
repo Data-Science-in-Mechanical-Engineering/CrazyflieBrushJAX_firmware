@@ -18,7 +18,7 @@ static uint16_t param_m4_ = 20000; // Default value for motor 4 PWM
 static control_t current_control;
 
 // Low pass on the BatteryVoltage
-float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
+static float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
 static float supplyVoltage = 4.2;
 
 #define NUM_NN_INPUTS (13 * 6 + 3 + 1)
