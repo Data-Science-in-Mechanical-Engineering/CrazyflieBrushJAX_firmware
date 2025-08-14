@@ -229,6 +229,11 @@ static void batteryCompensationDirect(const motors_thrust_uncapped_t* motorThrus
   for (int motor = 0; motor < STABILIZER_NR_OF_MOTORS; motor++)
   {
     motorThrustBatCompUncapped->list[motor] = (int32_t) (4.2f / supplyVoltage * motorThrustUncapped->list[motor]);
+    if (motorThrustBatCompUncapped->list[motor] < 0) {
+      motorThrustBatCompUncapped->list[motor] = 0;
+    } else if (motorThrustBatCompUncapped->list[motor] > UINT16_MAX) {
+      motorThrustBatCompUncapped->list[motor] = UINT16_MAX;
+    }
   }
 }
 
