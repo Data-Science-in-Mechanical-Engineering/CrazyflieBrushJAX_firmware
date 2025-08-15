@@ -103,6 +103,7 @@ if __name__ == "__main__":
     data = decode(args.filename)
    
     import matplotlib.pyplot as plt
+<<<<<<< HEAD
     # Extract data and normalize
     t = data['fixedFrequency']['timestamp']
     t = t - t[0]  # Start from 0
@@ -186,5 +187,96 @@ if __name__ == "__main__":
     # axs[4].legend()
     # axs[4].set_title('PWM Motors')
 
+=======
+
+
+    def normalize(x):
+        return (x - x.min()) / (x.max() - x.min()) if x.max() != x.min() else x - x.min()
+
+    # Use fixedFrequency timestamps (shifted to start at 0)
+    t_fixed = data['fixedFrequency']['timestamp']
+    t_fixed = t_fixed - t_fixed[0]
+    mask = t_fixed >= 3450
+    t_fixed = t_fixed[mask]
+    data['fixedFrequency']['stabilizer.pwm_m4'] = data['fixedFrequency']['stabilizer.pwm_m4'][mask]
+    data['fixedFrequency']['acc.z'] = data['fixedFrequency']['acc.z'][mask]
+
+    # Normalize both signals
+    pwm_norm = normalize(data['fixedFrequency']['stabilizer.pwm_m4'])
+    acc_norm = normalize(data['fixedFrequency']['acc.z'])
+    
+    pwm_norm -= pwm_norm[0]
+    acc_norm -= acc_norm[0]
+
+    plt.figure(figsize=(10, 6))
+    plt.plot(t_fixed, pwm_norm, label='stabilizer.pwm_m1 (normalized)')
+    plt.plot(t_fixed, acc_norm, label='acc.z (normalized)')
+    plt.xlabel("Time")
+    plt.ylabel("Normalized value")
+    plt.legend()
+    plt.title("stabilizer.pwm_m1 and acc.z")
+    plt.show()
+
+    # fig, axs = plt.subplots(5, 1, figsize=(12, 10), sharex=True)
+    # # Shift timestamp so it starts at 0
+    # t = data['fixedFrequency']['timestamp']
+    # t = t - t[0]
+    # # Only use data from t >= 2500
+    # mask = t >= 2500
+    # t_plot = t[mask]
+
+    # # First row: x, y, z
+    # axs[0].plot(t_plot, data['fixedFrequency']['stateEstimate.x'][mask], label='x')
+    # axs[0].plot(t_plot, data['fixedFrequency']['stateEstimate.y'][mask], label='y')
+    # axs[0].plot(t_plot, data['fixedFrequency']['stateEstimate.z'][mask], label='z')
+    # axs[0].set_ylabel('Position [m]')
+    # axs[0].legend()
+    # axs[0].set_title('Position')
+
+    # # Second row: vx, vy, vz
+    # axs[1].plot(t_plot, data['fixedFrequency']['stateEstimate.vx'][mask], label='vx')
+    # axs[1].plot(t_plot, data['fixedFrequency']['stateEstimate.vy'][mask], label='vy')
+    # axs[1].plot(t_plot, data['fixedFrequency']['stateEstimate.vz'][mask], label='vz')
+    # axs[1].set_ylabel('Velocity [m/s]')
+    # axs[1].legend()
+    # axs[1].set_title('Velocity')
+    
+    # # Third row: gyro.x
+    # axs[2].plot(t_plot, data['fixedFrequency']['gyro.x'][mask], label='gyro.x')
+    # axs[2].plot(t_plot, data['fixedFrequency']['gyro.y'][mask], label='gyro.y')
+    # axs[2].plot(t_plot, data['fixedFrequency']['gyro.z'][mask], label='gyro.z')
+    # axs[2].set_ylabel('Gyro X [deg/s]')
+    # axs[2].legend()
+    # axs[2].set_title('Gyro X')
+
+    # # Fourth row: yaw, roll, pitch from quaternion
+
+    # qw = data['fixedFrequency']['stateEstimate.qw'][mask]
+    # qx = data['fixedFrequency']['stateEstimate.qx'][mask]
+    # qy = data['fixedFrequency']['stateEstimate.qy'][mask]
+    # qz = data['fixedFrequency']['stateEstimate.qz'][mask]
+
+    # quats = np.stack([qx, qy, qz, qw], axis=1)
+    # r = R.from_quat(quats)
+    # yaw, pitch, roll = r.as_euler('zyx', degrees=True).T
+
+    # axs[3].plot(t_plot, yaw, label='yaw')
+    # axs[3].plot(t_plot, roll, label='roll')
+    # axs[3].plot(t_plot, pitch, label='pitch')
+    # axs[3].set_ylabel('Angle [deg]')
+    # axs[3].legend()
+    # axs[3].set_title('Yaw, Roll, Pitch')
+
+    # # Third row: PWM motors
+    # axs[4].plot(t_plot, data['fixedFrequency']['stabilizer.pwm_m1'][mask], label='pwm_m1')
+    # axs[4].plot(t_plot, data['fixedFrequency']['stabilizer.pwm_m4'][mask], label='pwm_m4')
+    # axs[4].plot(t_plot, data['fixedFrequency']['stabilizer.pwm_m4'][mask], label='pwm_m4')
+    # axs[4].plot(t_plot, data['fixedFrequency']['stabilizer.pwm_m4'][mask], label='pwm_m4')
+    # axs[4].set_ylabel('PWM')
+    # axs[4].set_xlabel('Time [ms]')
+    # axs[4].legend()
+    # axs[4].set_title('PWM Motors')
+
+>>>>>>> b8da878499e35ad78f6d676116ef693dac748af0
     # plt.tight_layout()
     # plt.show()
