@@ -111,17 +111,20 @@ if __name__ == "__main__":
     # Use fixedFrequency timestamps (shifted to start at 0)
     t_fixed = data['fixedFrequency']['timestamp']
     t_fixed = t_fixed - t_fixed[0]
-    mask = t_fixed >= 3450
+    mask = t_fixed >= 0 # 3450
     t_fixed = t_fixed[mask]
     data['fixedFrequency']['stabilizer.pwm_m4'] = data['fixedFrequency']['stabilizer.pwm_m4'][mask]
     data['fixedFrequency']['acc.z'] = data['fixedFrequency']['acc.z'][mask]
 
     # Normalize both signals
-    pwm_norm = normalize(data['fixedFrequency']['stabilizer.pwm_m4'])
-    acc_norm = normalize(data['fixedFrequency']['acc.z'])
+    # pwm_norm = normalize(data['fixedFrequency']['stabilizer.pwm_m4'])
+    # acc_norm = normalize(data['fixedFrequency']['acc.z'])
     
-    pwm_norm -= pwm_norm[0]
-    acc_norm -= acc_norm[0]
+    # pwm_norm -= pwm_norm[0]
+    # acc_norm -= acc_norm[0]
+
+    pwm_norm = data['fixedFrequency']['stabilizer.pwm_m4']
+    acc_norm = data['fixedFrequency']['acc.z']
 
     plt.figure(figsize=(10, 6))
     plt.plot(t_fixed, pwm_norm, label='stabilizer.pwm_m1 (normalized)')
