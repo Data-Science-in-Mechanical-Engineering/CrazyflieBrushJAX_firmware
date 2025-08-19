@@ -1,6 +1,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h> // memcpy
+#include <math.h>
 
 #include "pm.h"
 
@@ -10,6 +11,7 @@
 
 static bool isInit = false;
 static int counter = 0;
+static int real_counter = 0;
 
 static uint16_t param_m4_ = 20000; // Default value for motor 4 PWM
 
@@ -54,12 +56,15 @@ void controllerNN(control_t *control,
                  const state_t *state,
                  const stabilizerStep_t stabilizerStep)
 {
-  // control->controlMode = controlModeDirect;
-  // control->motor_pwm.m1 = 0;
-  // control->motor_pwm.m2 = 0;
-  // control->motor_pwm.m3 = 0;
-  // control->motor_pwm.m4 = param_m4_;
-  // return;
+  // if (real_counter >= 1000 && real_counter < 1200) {
+  //   control->controlMode = controlModeDirect;
+  //   control->motor_pwm.m1 = 50000;
+  //   control->motor_pwm.m2 = 50000;
+  //   control->motor_pwm.m3 = 50000;
+  //   control->motor_pwm.m4 = 50000;
+  //   real_counter++;
+  //   return;
+  // }
   if (counter == 0) {
     // rotate the input buffer - use signed int to avoid infinite loop
     for (int16_t i = 5 * 15 - 1; i >= 0; i--) {
@@ -101,7 +106,7 @@ void controllerNN(control_t *control,
     input[NUM_NN_INPUTS-2] = setpoint->position.z;
 
     supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
-    input[NUM_NN_INPUTS-1] = 4.2f / supplyVoltage;
+    input[NUM_NN_INPUTS-1] = 1.0f; // 4.2f / supplyVoltage;
 
     for (int i = 0; i < NUM_NN_INPUTS; i++) {
       input_normalized[i] = (input[i] - input_mean[i]) / input_std[i];
@@ -123,8 +128,8 @@ void controllerNN(control_t *control,
     forward(input_normalized, output);
 
     control->controlMode = controlModeDirect;
-    control->motor_pwm.m1 = saturateUnsignedInt16(((output[0] + 1) / 2.0f) * UINT16_MAX);
-    control->motor_pwm.m2 = saturateUnsignedInt16(((output[1] + 1) / 2.0f) * UINT16_MAX);
+    control->motor_pwm.m1 = saturateUnsignedInt16(((output[0] + 1) / 2.0f + cosf(real_counter / 1000.0f * 2 * 3.14159f * 3) * 0.0f) * UINT16_MAX); // Add some variation to the output
+    control->motor_pwm.m2 = saturateUnsignedInt16(((output[1] + 1) / 2.0f - cosf(real_counter / 1000.0f * 2 * 3.14159f * 3) * 0.0f) * UINT16_MAX);
     control->motor_pwm.m3 = saturateUnsignedInt16(((output[2] + 1) / 2.0f) * UINT16_MAX);
     control->motor_pwm.m4 = saturateUnsignedInt16(((output[3] + 1) / 2.0f) * UINT16_MAX);
 
@@ -142,6 +147,7 @@ void controllerNN(control_t *control,
     memcpy(control, &current_control, sizeof(control_t));
   }
   counter++;
+  real_counter++;
   counter %= 4;
 }
 

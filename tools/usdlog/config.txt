@@ -22,3 +22,4 @@ stateEstimate.qz
 gyro.x
 gyro.y
 gyro.z
+acc.z
