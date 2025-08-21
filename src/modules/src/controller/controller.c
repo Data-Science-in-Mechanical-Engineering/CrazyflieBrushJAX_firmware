@@ -9,6 +9,7 @@
 #include "controller_brescianini.h"
 #include "controller_lee.h"
 #include "controller_nn.h"
+#include "controller_nn_flip.h"
 
 #include "autoconf.h"
 
@@ -32,6 +33,7 @@ static ControllerFcns controllerFunctions[] = {
   {.init = controllerBrescianiniInit, .test = controllerBrescianiniTest, .update = controllerBrescianini, .name = "Brescianini"},
   {.init = controllerLeeFirmwareInit, .test = controllerLeeFirmwareTest, .update = controllerLeeFirmware, .name = "Lee"},
   {.init = controllerNNInit, .test = controllerNNTest, .update = controllerNN, .name = "NN"},
+  {.init = controllerNNFlipInit, .test = controllerNNFlipTest, .update = controllerNNFlip, .name = "NN Flip"},
   #ifdef CONFIG_CONTROLLER_OOT
   {.init = controllerOutOfTreeInit, .test = controllerOutOfTreeTest, .update = controllerOutOfTree, .name = "OutOfTree"},
   #endif
@@ -78,6 +80,18 @@ void controllerInit(ControllerType controller) {
 
 ControllerType controllerGetType(void) {
   return currentController;
+}
+
+void controllerSetType(ControllerType controller) {
+  if (controller < 0 || controller >= ControllerType_COUNT) {
+    return;
+  }
+
+  currentController = controller;
+
+  if (ControllerTypeAutoSelect == currentController) {
+    currentController = DEFAULT_CONTROLLER;
+  }
 }
 
 static void initController() {

@@ -36,6 +36,7 @@ typedef enum {
   ControllerTypeBrescianini,
   ControllerTypeLee,
   ControllerTypeNN,
+  ControllerTypeNNFlip,
 #ifdef CONFIG_CONTROLLER_OOT
   ControllerTypeOot,
 #endif
@@ -49,6 +50,7 @@ void controller(control_t *control, const setpoint_t *setpoint,
                                          const state_t *state,
                                          const stabilizerStep_t stabilizerStep);
 ControllerType controllerGetType(void);
+void controllerSetType(ControllerType controller);
 const char* controllerGetName();
 
 
