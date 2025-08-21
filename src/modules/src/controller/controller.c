@@ -82,18 +82,6 @@ ControllerType controllerGetType(void) {
   return currentController;
 }
 
-void controllerSetType(ControllerType controller) {
-  if (controller < 0 || controller >= ControllerType_COUNT) {
-    return;
-  }
-
-  currentController = controller;
-
-  if (ControllerTypeAutoSelect == currentController) {
-    currentController = DEFAULT_CONTROLLER;
-  }
-}
-
 static void initController() {
   controllerFunctions[currentController].init();
 }

@@ -257,6 +257,10 @@ static void updateStateEstimatorAndControllerTypes() {
   }
 }
 
+void controllerSetType(ControllerType controller) {
+  controllerType = controller;
+}
+
 static void logCapWarning(const bool isCapped) {
   #ifdef CONFIG_LOG_MOTOR_CAP_WARNING
   static uint32_t nextReportTick = 0;

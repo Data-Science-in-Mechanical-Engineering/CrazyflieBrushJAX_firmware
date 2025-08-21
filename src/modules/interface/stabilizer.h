@@ -44,4 +44,6 @@ void stabilizerInit(StateEstimatorType estimator);
  */
 bool stabilizerTest(void);
 
+void controllerSetType(ControllerType controller);
+
 #endif /* STABILIZER_H_ */
