@@ -20,7 +20,7 @@ static control_t current_control;
 static float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
 static float supplyVoltage = 4.2;
 
-#define NUM_NN_INPUTS (15 * 6 + 10 * 4 + 3 + 1)
+#define NUM_NN_INPUTS (15 * 6 + 10 * 4 + 1 + 1)
 static float input[NUM_NN_INPUTS] = {0.0f};
 static float input_normalized[NUM_NN_INPUTS] = {0.0f};
 
@@ -118,7 +118,7 @@ void controllerNNFlip(control_t *control,
     // Call the neural network inference function
     float output[16];  // The network outputs 16 values from the final layer
 
-    forward(input_normalized, output);
+    forward_flip(input_normalized, output);
 
     control->controlMode = controlModeDirect;
     control->motor_pwm.m1 = saturateUnsignedInt16(((output[0] + 1) / 2.0f) * UINT16_MAX); // Add some variation to the output
@@ -144,10 +144,3 @@ void controllerNNFlip(control_t *control,
   counter %= 4;
 }
 
-PARAM_GROUP_START(pwm)
-/**
- * @brief Proportional gain for the PID roll controller
- */
-PARAM_ADD(PARAM_UINT16 | PARAM_PERSISTENT, pwm_m4, &param_m4_)
-
-PARAM_GROUP_STOP(pwm)
