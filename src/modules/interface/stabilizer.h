@@ -30,6 +30,7 @@
 #include <stdint.h>
 
 #include "estimator.h"
+#include "controller.h"
 
 /**
  * Initialize the stabilizer subsystem and launch the stabilizer loop task.

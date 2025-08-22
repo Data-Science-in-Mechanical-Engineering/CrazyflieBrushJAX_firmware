@@ -6,6 +6,7 @@
 #include "pm.h"
 
 #include "controller.h"
+#include "stabilizer.h"
 #include "nn_flip.h"
 #include "param.h"
 
@@ -96,7 +97,7 @@ void controllerNNFlip(control_t *control,
     input[13] = sensors->gyro.y * 3.1415926535f / 180.0f;
     input[14] = sensors->gyro.z * 3.1415926535f / 180.0f;
 
-    input[NUM_NN_INPUTS-2] = current_time * 1e-3f; // 1ms per step
+    input[NUM_NN_INPUTS-2] = current_time * 1e-3f * 0; // 1ms per step
 
     supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
     input[NUM_NN_INPUTS-1] = 1.0f; // 4.2f / supplyVoltage;
