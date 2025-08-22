@@ -151,9 +151,9 @@ if __name__ == "__main__":
     axs[1].set_title('Velocity')
     
     # Third row: gyro.x
-    axs[2].plot(t_plot, data['fixedFrequency']['gyro.x'][mask], label='gyro.x')
-    axs[2].plot(t_plot, data['fixedFrequency']['gyro.y'][mask], label='gyro.y')
-    axs[2].plot(t_plot, data['fixedFrequency']['gyro.z'][mask], label='gyro.z')
+    axs[2].plot(t_plot, data['fixedFrequency']['gyro.x'][mask] * 2 * np.pi / 180, label='gyro.x')
+    axs[2].plot(t_plot, data['fixedFrequency']['gyro.y'][mask] * 2 * np.pi / 180, label='gyro.y')
+    axs[2].plot(t_plot, data['fixedFrequency']['gyro.z'][mask] * 2 * np.pi / 180, label='gyro.z')
     axs[2].set_ylabel('Gyro X [deg/s]')
     axs[2].legend()
     axs[2].set_title('Gyro X')

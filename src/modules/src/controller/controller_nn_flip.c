@@ -21,7 +21,7 @@ static control_t current_control;
 static float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
 static float supplyVoltage = 4.2;
 
-#define NUM_NN_INPUTS (15 * 6 + 10 * 4 + 1 + 1)
+#define NUM_NN_INPUTS (15 * 6 + 10 * 4 + 1*0 + 1)
 static float input[NUM_NN_INPUTS] = {0.0f};
 static float input_normalized[NUM_NN_INPUTS] = {0.0f};
 
@@ -58,7 +58,7 @@ void controllerNNFlip(control_t *control,
                  const stabilizerStep_t stabilizerStep)
 {
   // after 1 sec, set controller type back to NN to catch drone
-  if (current_time > 1000) {
+  if (current_time > 300) {
     controllerSetType(ControllerTypeNN);
   }
   if (counter == 0) {
@@ -100,7 +100,7 @@ void controllerNNFlip(control_t *control,
     // input[NUM_NN_INPUTS-2] = current_time * 1e-3f; // 1ms per step
 
     supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
-    input[NUM_NN_INPUTS-1] = 1.0f; // 4.2f / supplyVoltage;
+    input[NUM_NN_INPUTS-1] = 4.2f / supplyVoltage; // 4.2f / supplyVoltage;
 
     for (int i = 0; i < NUM_NN_INPUTS; i++) {
       input_normalized[i] = (input[i] - input_mean[i]) / input_std[i];
