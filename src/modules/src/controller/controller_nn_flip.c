@@ -100,7 +100,7 @@ void controllerNNFlip(control_t *control,
     // input[NUM_NN_INPUTS-2] = current_time * 1e-3f; // 1ms per step
 
     supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
-    input[NUM_NN_INPUTS-1] = 4.2f / supplyVoltage; // 4.2f / supplyVoltage;
+    input[NUM_NN_FLIP_INPUTS-1] = 4.2f / supplyVoltage; // 4.2f / supplyVoltage;
 
     for (int i = 0; i < NUM_NN_FLIP_INPUTS; i++) {
       input_normalized[i] = (input[i] - input_mean[i]) / input_std[i];
