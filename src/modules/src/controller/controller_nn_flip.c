@@ -21,9 +21,9 @@ static control_t current_control;
 static float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
 static float supplyVoltage = 4.2;
 
-#define NUM_NN_INPUTS (15 * 6 + 10 * 4 + 1 + 1)
-static float input[NUM_NN_INPUTS] = {0.0f};
-static float input_normalized[NUM_NN_INPUTS] = {0.0f};
+#define NUM_NN_FLIP_INPUTS (15 * 6 + 10 * 4 + 1 + 1)
+static float input[NUM_NN_FLIP_INPUTS] = {0.0f};
+static float input_normalized[NUM_NN_FLIP_INPUTS] = {0.0f};
 
 static inline int16_t saturateUnsignedInt16(float in)
 {
@@ -100,9 +100,9 @@ void controllerNNFlip(control_t *control,
     // input[NUM_NN_INPUTS-2] = current_time * 1e-3f; // 1ms per step
 
     supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
-    input[NUM_NN_INPUTS-1] = 1.0f; // 4.2f / supplyVoltage;
+    input[NUM_NN_FLIP_INPUTS-1] = 1.0f; // 4.2f / supplyVoltage;
 
-    for (int i = 0; i < NUM_NN_INPUTS; i++) {
+    for (int i = 0; i < NUM_NN_FLIP_INPUTS; i++) {
       input_normalized[i] = (input[i] - input_mean[i]) / input_std[i];
     }
 
@@ -122,7 +122,7 @@ void controllerNNFlip(control_t *control,
     forward_flip(input_normalized, output);
 
     control->controlMode = controlModeDirect;
-    control->motor_pwm.m1 = saturateUnsignedInt16(((output[0] + 1) / 2.0f) * UINT16_MAX); // Add some variation to the output
+    control->motor_pwm.m1 = saturateUnsignedInt16(((output[0] + 1) / 2.0f) * UINT16_MAX);
     control->motor_pwm.m2 = saturateUnsignedInt16(((output[1] + 1) / 2.0f) * UINT16_MAX);
     control->motor_pwm.m3 = saturateUnsignedInt16(((output[2] + 1) / 2.0f) * UINT16_MAX);
     control->motor_pwm.m4 = saturateUnsignedInt16(((output[3] + 1) / 2.0f) * UINT16_MAX);
