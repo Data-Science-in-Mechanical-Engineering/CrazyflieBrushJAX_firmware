@@ -20,7 +20,7 @@ void forward_flip(float *input, float *output) {
     float *current_input = buffer1;
     float *current_output = buffer2;
     float *temp;
-        fc_layer(input, buffer1, hidden_0_kernel_flip, hidden_0_bias_flip, 132, 32, 1);
+        fc_layer(input, buffer1, hidden_0_kernel_flip, hidden_0_bias_flip, 133, 32, 1);
     fc_layer(current_input, current_output, hidden_1_kernel_flip, hidden_1_bias_flip, 32, 32, 1);
       temp = current_input;
       current_input = current_output;

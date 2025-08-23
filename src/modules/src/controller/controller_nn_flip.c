@@ -67,17 +67,12 @@ void controllerNNFlip(control_t *control,
                  const stabilizerStep_t stabilizerStep)
 {
   // after 1 sec, set controller type back to NN to catch drone
-<<<<<<< HEAD
   if (current_time > switching_point1) {
     current_target_pitch_rate = 0.0f;
   } else {
     if (current_time > switching_point2 + switching_point1) {
       ontrollerSetType(ControllerTypeNN);
     }
-=======
-  if (current_time > 300) {
-    controllerSetType(ControllerTypeNN);
->>>>>>> 90ad0d7caf920be7256a9599533311bcb09cfb53
   }
   if (counter == 0) {
     // rotate the input buffer - use signed int to avoid infinite loop
