@@ -106,7 +106,7 @@ void controllerNN(control_t *control,
     input[NUM_NN_INPUTS-2] = setpoint->position.z;
 
     supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
-    input[NUM_NN_INPUTS-1] = 1.0f; // 4.2f / supplyVoltage;
+    input[NUM_NN_INPUTS-1] = 4.2f / supplyVoltage; // 4.2f / supplyVoltage;
 
     for (int i = 0; i < NUM_NN_INPUTS; i++) {
       input_normalized[i] = (input[i] - input_mean[i]) / input_std[i];
