@@ -24,13 +24,15 @@ static control_t current_control;
 static float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
 static float supplyVoltage = 4.2;
 
-#define NUM_NN_FLIP_INPUTS (15 * 6 + 10 * 4 + 1*0 + 1)
+#define NUM_NN_FLIP_INPUTS (15 * 6 + 10 * 4 + 1 + 1 + 1)
 static float input[NUM_NN_FLIP_INPUTS] = {0.0f};
 static float input_normalized[NUM_NN_FLIP_INPUTS] = {0.0f};
 
-float pitch_rate = -360.0f * 2.5; // deg/s
+float pitch_rate = -360.0f; // deg/s
+float target_vel = 0.65f; // m/s
 float current_target_pitch_rate; // deg/s
-uint16_t switching_point1 = 100;
+float current_target_vel = 0.0f; // m/s
+uint16_t switching_point1 = 300;
 uint16_t switching_point2 = 200;
 
 static inline int16_t saturateUnsignedInt16(float in)
@@ -49,6 +51,7 @@ void controllerNNFlipInit(const float updateDt)
 {
   current_time = 0;
   current_target_pitch_rate = pitch_rate;
+  current_target_vel = target_vel;
   if(isInit)
     return;
 
@@ -69,10 +72,10 @@ void controllerNNFlip(control_t *control,
   // after 1 sec, set controller type back to NN to catch drone
   if (current_time > switching_point1) {
     current_target_pitch_rate = 0.0f;
-  } else {
-    if (current_time > switching_point2 + switching_point1) {
-      ontrollerSetType(ControllerTypeNN);
-    }
+    current_target_vel = 0.0f;
+  }
+  if (current_time > switching_point2 + switching_point1) {
+      controllerSetType(ControllerTypeNN);
   }
   if (counter == 0) {
     // rotate the input buffer - use signed int to avoid infinite loop
@@ -110,7 +113,8 @@ void controllerNNFlip(control_t *control,
     input[13] = sensors->gyro.y * 3.1415926535f / 180.0f;
     input[14] = sensors->gyro.z * 3.1415926535f / 180.0f;
 
-    input[NUM_NN_FLIP_INPUTS-2] = DEG_TO_RAD(current_target_pitch_rate); // 1ms per step
+    input[NUM_NN_FLIP_INPUTS-3] = DEG_TO_RAD(current_target_pitch_rate);
+    input[NUM_NN_FLIP_INPUTS-2] = current_target_vel;
 
     supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
     input[NUM_NN_FLIP_INPUTS-1] = 4.2f / supplyVoltage; // 4.2f / supplyVoltage;
@@ -167,6 +171,10 @@ PARAM_GROUP_START(flip)
  */
 PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, pitch_rate, &pitch_rate)
 
+/**
+ * @brief target velocity in m/s
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, target_vel, &target_vel)
 
 /**
  * @brief switch from pitch rate to zero pitch rate (duration of pitch rate in ms)
