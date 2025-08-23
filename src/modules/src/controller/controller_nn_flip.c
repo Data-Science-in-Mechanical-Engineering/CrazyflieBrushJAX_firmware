@@ -10,6 +10,9 @@
 #include "nn_flip.h"
 #include "param.h"
 
+
+#define DEG_TO_RAD(X) ((X) * 3.1415926535f / 180.0f)
+
 static bool isInit = false;
 static int counter = 0;
 static int current_time = 0;
@@ -24,6 +27,11 @@ static float supplyVoltage = 4.2;
 #define NUM_NN_FLIP_INPUTS (15 * 6 + 10 * 4 + 1 + 1)
 static float input[NUM_NN_FLIP_INPUTS] = {0.0f};
 static float input_normalized[NUM_NN_FLIP_INPUTS] = {0.0f};
+
+float pitch_rate = -360.0f * 2.5; // deg/s
+float current_target_pitch_rate; // deg/s
+uint16_t switching_point1 = 100;
+uint16_t switching_point2 = 200;
 
 static inline int16_t saturateUnsignedInt16(float in)
 {
@@ -40,6 +48,7 @@ static inline int16_t saturateUnsignedInt16(float in)
 void controllerNNFlipInit(const float updateDt)
 {
   current_time = 0;
+  current_target_pitch_rate = pitch_rate;
   if(isInit)
     return;
 
@@ -58,8 +67,12 @@ void controllerNNFlip(control_t *control,
                  const stabilizerStep_t stabilizerStep)
 {
   // after 1 sec, set controller type back to NN to catch drone
-  if (current_time > 1000) {
-    controllerSetType(ControllerTypeNN);
+  if (current_time > switching_point1) {
+    current_target_pitch_rate = 0.0f;
+  } else {
+    if (current_time > switching_point2 + switching_point1) {
+      ontrollerSetType(ControllerTypeNN);
+    }
   }
   if (counter == 0) {
     // rotate the input buffer - use signed int to avoid infinite loop
@@ -97,13 +110,13 @@ void controllerNNFlip(control_t *control,
     input[13] = sensors->gyro.y * 3.1415926535f / 180.0f;
     input[14] = sensors->gyro.z * 3.1415926535f / 180.0f;
 
-    // input[NUM_NN_INPUTS-2] = current_time * 1e-3f; // 1ms per step
+    input[NUM_NN_FLIP_INPUTS-2] = DEG_TO_RAD(current_target_pitch_rate); // 1ms per step
 
     supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
     input[NUM_NN_FLIP_INPUTS-1] = 1.0f; // 4.2f / supplyVoltage;
 
     for (int i = 0; i < NUM_NN_FLIP_INPUTS; i++) {
-      input_normalized[i] = (input[i] - input_mean[i]) / input_std[i];
+      input_normalized[i] = (input[i] - input_mean_flip[i]) / input_std_flip[i];
     }
 
     // input[13] = input_1[0];
@@ -144,4 +157,27 @@ void controllerNNFlip(control_t *control,
   current_time++;
   counter %= 4;
 }
+
+
+
+PARAM_GROUP_START(flip)
+
+/**
+ * @brief pitch rate in deg/s
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, pitch_rate, &pitch_rate)
+
+
+/**
+ * @brief switch from pitch rate to zero pitch rate (duration of pitch rate in ms)
+ */
+PARAM_ADD(PARAM_UINT16 | PARAM_PERSISTENT, switching_point1, &switching_point1)
+
+/**
+ * @brief switch from zero pitch rate to stabilizing controller (duration of catch in ms)
+ */
+PARAM_ADD(PARAM_UINT16 | PARAM_PERSISTENT, switching_point2, &switching_point2)
+
+PARAM_GROUP_STOP(flip)
+
 
