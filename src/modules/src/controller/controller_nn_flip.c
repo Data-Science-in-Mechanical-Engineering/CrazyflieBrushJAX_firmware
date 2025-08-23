@@ -24,13 +24,13 @@ static control_t current_control;
 static float b = 0.01f; // 0.2f = Convergence (95%) in ~10 steps = ~20ms
 static float supplyVoltage = 4.2;
 
-#define NUM_NN_FLIP_INPUTS (15 * 6 + 10 * 4 + 1*0 + 1)
+#define NUM_NN_FLIP_INPUTS (15 * 6 + 10 * 4 + 1 + 1)
 static float input[NUM_NN_FLIP_INPUTS] = {0.0f};
 static float input_normalized[NUM_NN_FLIP_INPUTS] = {0.0f};
 
-float pitch_rate = -360.0f * 2.5; // deg/s
+float pitch_rate = -360.0f * 2.5f; // deg/s
 float current_target_pitch_rate; // deg/s
-uint16_t switching_point1 = 100;
+uint16_t switching_point1 = 300;
 uint16_t switching_point2 = 200;
 
 static inline int16_t saturateUnsignedInt16(float in)
@@ -67,18 +67,12 @@ void controllerNNFlip(control_t *control,
                  const stabilizerStep_t stabilizerStep)
 {
   // after 1 sec, set controller type back to NN to catch drone
-<<<<<<< HEAD
   if (current_time > switching_point1) {
     current_target_pitch_rate = 0.0f;
-  } else {
-    if (current_time > switching_point2 + switching_point1) {
-      ontrollerSetType(ControllerTypeNN);
-    }
-=======
-  if (current_time > 300) {
-    controllerSetType(ControllerTypeNN);
->>>>>>> 90ad0d7caf920be7256a9599533311bcb09cfb53
   }
+  if (current_time > switching_point2 + switching_point1) {
+      controllerSetType(ControllerTypeNN);
+    }
   if (counter == 0) {
     // rotate the input buffer - use signed int to avoid infinite loop
     for (int16_t i = 5 * 15 - 1; i >= 0; i--) {
@@ -115,7 +109,7 @@ void controllerNNFlip(control_t *control,
     input[13] = sensors->gyro.y * 3.1415926535f / 180.0f;
     input[14] = sensors->gyro.z * 3.1415926535f / 180.0f;
 
-    input[NUM_NN_FLIP_INPUTS-2] = DEG_TO_RAD(current_target_pitch_rate); // 1ms per step
+    input[NUM_NN_FLIP_INPUTS-2] = DEG_TO_RAD(current_target_pitch_rate);
 
     supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
     input[NUM_NN_FLIP_INPUTS-1] = 4.2f / supplyVoltage; // 4.2f / supplyVoltage;
