@@ -9,6 +9,7 @@
 #include "stabilizer.h"
 #include "nn_flip.h"
 #include "param.h"
+#include "log.h"
 
 
 #define DEG_TO_RAD(X) ((X) * 3.1415926535f / 180.0f)
@@ -187,5 +188,20 @@ PARAM_ADD(PARAM_UINT16 | PARAM_PERSISTENT, switching_point1, &switching_point1)
 PARAM_ADD(PARAM_UINT16 | PARAM_PERSISTENT, switching_point2, &switching_point2)
 
 PARAM_GROUP_STOP(flip)
+
+
+LOG_GROUP_START(flip)
+
+/**
+ * @brief target pitch rate in deg/s
+ */
+LOG_ADD_CORE(LOG_FLOAT, pitch_rate, &pitch_rate)
+
+/**
+ * @brief target velocity in m/s
+ */
+LOG_ADD_CORE(LOG_FLOAT, target_vel, &target_vel)
+
+LOG_GROUP_STOP(flip)
 
 

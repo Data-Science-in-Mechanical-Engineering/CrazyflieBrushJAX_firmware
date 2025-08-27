@@ -22,4 +22,5 @@ stateEstimate.qz
 gyro.x
 gyro.y
 gyro.z
-acc.z
+flip.pitch_rate
+flip.target_vel
