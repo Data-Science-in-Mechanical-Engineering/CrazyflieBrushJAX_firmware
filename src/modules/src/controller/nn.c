@@ -1,4 +1,4 @@
-#include "nn.h"
+#include "nn_flip.h"
 #include <stdio.h>
 #include <math.h>
 
@@ -14,7 +14,7 @@ static void fc_layer(float *input, float *output, const float *kernel, const flo
     }
 }
 
-void forward(float *input, float *output) {
+void forward_(float *input, float *output) {
     float buffer1[32]; // Adjust size as needed
     float buffer2[32]; // Adjust size as needed
     float *current_input = buffer1;
