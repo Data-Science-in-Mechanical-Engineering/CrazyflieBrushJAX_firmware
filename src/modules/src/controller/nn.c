@@ -1,4 +1,4 @@
-#include "nn_flip.h"
+#include "nn.h"
 #include <stdio.h>
 #include <math.h>
 
