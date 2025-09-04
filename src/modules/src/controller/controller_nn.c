@@ -101,9 +101,9 @@ void controllerNN(control_t *control,
     input[13] = sensors->gyro.y * 3.1415926535f / 180.0f;
     input[14] = sensors->gyro.z * 3.1415926535f / 180.0f;
 
-    input[NUM_NN_INPUTS-4] = setpoint->position.x;
-    input[NUM_NN_INPUTS-3] = setpoint->position.y;
-    input[NUM_NN_INPUTS-2] = setpoint->position.z;
+    input[NUM_NN_INPUTS-4] = 0.0f;  //setpoint->position.x;
+    input[NUM_NN_INPUTS-3] = 0.0f; //setpoint->position.y;
+    input[NUM_NN_INPUTS-2] = 1.0f; //setpoint->position.z;
 
     supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
     input[NUM_NN_INPUTS-1] = 4.2f / supplyVoltage; // 4.2f / supplyVoltage;
