@@ -39,6 +39,7 @@ static inline int16_t saturateUnsignedInt16(float in)
 
 void controllerNNInit(const float updateDt)
 {
+  real_counter = 0;
   if(isInit)
     return;
 
@@ -54,16 +55,37 @@ void controllerNN(control_t *control,
                  const setpoint_t *setpoint,
                  const sensorData_t *sensors,
                  const state_t *state,
-                 const stabilizerStep_t stabilizerStep)
-{
-  // if (real_counter >= 1000 && real_counter < 1200) {
+                 const stabilizerStep_t stabilizerStep) {
+
+  supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
+  // if (real_counter >= 900 && real_counter < 1300) {
   //   control->controlMode = controlModeDirect;
-  //   control->motor_pwm.m1 = 50000;
-  //   control->motor_pwm.m2 = 50000;
-  //   control->motor_pwm.m3 = 50000;
-  //   control->motor_pwm.m4 = 50000;
+  //   control->motor_pwm.m1 = saturateUnsignedInt16((0.5f + cosf(real_counter / 1000.0f * 2 * 3.14159f * 1) * 0.2f) * UINT16_MAX);
+  //   control->motor_pwm.m2 = saturateUnsignedInt16((0.5f - cosf(real_counter / 1000.0f * 2 * 3.14159f * 0) * 0.2f) * UINT16_MAX);
+  //   control->motor_pwm.m3 = saturateUnsignedInt16((0.5f + cosf(real_counter / 1000.0f * 2 * 3.14159f * 1) * 0.2f) * UINT16_MAX);
+  //   control->motor_pwm.m4 = saturateUnsignedInt16((0.5f - cosf(real_counter / 1000.0f * 2 * 3.14159f * 0) * 0.2f) * UINT16_MAX);
   //   real_counter++;
   //   return;
+  // } else {
+  //   if (real_counter >= 1000) {
+  //     real_counter = -3000;
+  //     return;
+  //   }
+  // }
+
+  // if (real_counter >= 900 && real_counter < 1300) {
+  //   control->controlMode = controlModeDirect;
+  //   control->motor_pwm.m1 = 0;
+  //   control->motor_pwm.m2 = param_m4_;
+  //   control->motor_pwm.m3 = 0;
+  //   control->motor_pwm.m4 = param_m4_;
+  //   real_counter++;
+  //   return;
+  // } else {
+  //   if (real_counter >= 1000) {
+  //     real_counter = -3000;
+  //     return;
+  //   }
   // }
   if (counter == 0) {
     // rotate the input buffer - use signed int to avoid infinite loop
@@ -105,7 +127,6 @@ void controllerNN(control_t *control,
     input[NUM_NN_INPUTS-3] = setpoint->position.y;
     input[NUM_NN_INPUTS-2] = setpoint->position.z;
 
-    supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
     input[NUM_NN_INPUTS-1] = 4.2f / supplyVoltage; // 4.2f / supplyVoltage;
 
     for (int i = 0; i < NUM_NN_INPUTS; i++) {
@@ -125,7 +146,7 @@ void controllerNN(control_t *control,
     // Call the neural network inference function
     float output[16];  // The network outputs 16 values from the final layer
 
-    forward(input_normalized, output);
+    forward_(input_normalized, output);
 
     control->controlMode = controlModeDirect;
     control->motor_pwm.m1 = saturateUnsignedInt16(((output[0] + 1) / 2.0f + cosf(real_counter / 1000.0f * 2 * 3.14159f * 3) * 0.0f) * UINT16_MAX); // Add some variation to the output

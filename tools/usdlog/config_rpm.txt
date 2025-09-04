@@ -1,0 +1,15 @@
+1     # version
+512   # buffer size in bytes
+log   # file name
+0     # enable on startup (0/1)
+on:fixedFrequency
+500     # frequency
+1     # mode (0: disabled, 1: synchronous stabilizer, 2: asynchronous)
+stabilizer.pwm_m1
+stabilizer.pwm_m2
+stabilizer.pwm_m3
+stabilizer.pwm_m4
+rpm.m1
+rpm.m2
+rpm.m3
+rpm.m4
