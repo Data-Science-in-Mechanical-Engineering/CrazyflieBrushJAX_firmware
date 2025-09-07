@@ -94,9 +94,9 @@ void controllerNN(control_t *control,
     }
 
     // position
-    input[0] = state->position.x;
-    input[1] = state->position.y;
-    input[2] = state->position.z;
+    input[0] = state->position.x - setpoint->position.x;
+    input[1] = state->position.y - setpoint->position.y;
+    input[2] = state->position.z - setpoint->position.z + 1.0f;
 
     // velocity
     input[3] = state->velocity.x;
