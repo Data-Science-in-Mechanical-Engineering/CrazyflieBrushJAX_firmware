@@ -131,7 +131,7 @@ if __name__ == "__main__":
     t = data['fixedFrequency']['timestamp']
     t = t - t[0]
     # Only use data from t >= 2500
-    mask = t >= 2500
+    mask = t >= 0  # 2500
     t_plot = t[mask]
 
     # First row: x, y, z

@@ -22,5 +22,5 @@ stateEstimate.qz
 gyro.x
 gyro.y
 gyro.z
-flip.pitch_rate
-flip.target_vel
+stabilizer.intToOut
+stabilizer.battVoltage
