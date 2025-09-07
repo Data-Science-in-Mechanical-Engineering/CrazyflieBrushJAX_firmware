@@ -22,5 +22,8 @@ stateEstimate.qz
 gyro.x
 gyro.y
 gyro.z
+acc.x
+acc.y
+acc.z
 stabilizer.intToOut
 stabilizer.battVoltage

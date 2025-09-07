@@ -107,8 +107,8 @@ if __name__ == "__main__":
     t = data['fixedFrequency']['timestamp']
     t = t - t[0]  # Start from 0
 
-    pwm_m1 = data['fixedFrequency']['stabilizer.pwm_m1']
-    acc_z = data['fixedFrequency']['acc.z']
+    # pwm_m1 = data['fixedFrequency']['stabilizer.pwm_m1']
+    # acc_z = data['fixedFrequency']['acc.z']
 
     # # Normalize both signals to range [0, 1]
     # pwm_m1_norm = (pwm_m1 - pwm_m1.min()) / (pwm_m1.max() - pwm_m1.min())
@@ -138,6 +138,9 @@ if __name__ == "__main__":
     axs[0].plot(t_plot, data['fixedFrequency']['stateEstimate.x'][mask], label='x')
     axs[0].plot(t_plot, data['fixedFrequency']['stateEstimate.y'][mask], label='y')
     axs[0].plot(t_plot, data['fixedFrequency']['stateEstimate.z'][mask], label='z')
+    axs[0].plot(t_plot, data['fixedFrequency']['ctrltarget.x'][mask], label='target x')
+    axs[0].plot(t_plot, data['fixedFrequency']['ctrltarget.y'][mask], label='target y')
+    axs[0].plot(t_plot, data['fixedFrequency']['ctrltarget.z'][mask], label='target z')
     axs[0].set_ylabel('Position [m]')
     axs[0].legend()
     axs[0].set_title('Position')
