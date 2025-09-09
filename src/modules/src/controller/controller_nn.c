@@ -14,6 +14,7 @@ static int counter = 0;
 static int real_counter = 0;
 
 static uint16_t param_m4_ = 20000; // Default value for motor 4 PWM
+static uint16_t maneuver = 0; // Default value for maneuver
 
 static control_t current_control;
 
@@ -58,35 +59,58 @@ void controllerNN(control_t *control,
                  const stabilizerStep_t stabilizerStep) {
 
   supplyVoltage = supplyVoltage + b*(pmGetBatteryVoltage() - supplyVoltage);
-  // if (real_counter >= 900 && real_counter < 1300) {
-  //   control->controlMode = controlModeDirect;
-  //   control->motor_pwm.m1 = saturateUnsignedInt16((0.5f + cosf(real_counter / 1000.0f * 2 * 3.14159f * 1) * 0.2f) * UINT16_MAX);
-  //   control->motor_pwm.m2 = saturateUnsignedInt16((0.5f - cosf(real_counter / 1000.0f * 2 * 3.14159f * 0) * 0.2f) * UINT16_MAX);
-  //   control->motor_pwm.m3 = saturateUnsignedInt16((0.5f + cosf(real_counter / 1000.0f * 2 * 3.14159f * 1) * 0.2f) * UINT16_MAX);
-  //   control->motor_pwm.m4 = saturateUnsignedInt16((0.5f - cosf(real_counter / 1000.0f * 2 * 3.14159f * 0) * 0.2f) * UINT16_MAX);
-  //   real_counter++;
-  //   return;
-  // } else {
-  //   if (real_counter >= 1000) {
-  //     real_counter = -3000;
-  //     return;
-  //   }
-  // }
+  
+  if (maneuver == 1) {
+    if (real_counter >= 900 && real_counter < 1100) {
+      control->controlMode = controlModeDirect;
+      control->motor_pwm.m2 = saturateUnsignedInt16((0.5f + cosf(real_counter / 1000.0f * 2 * 3.14159f * 1) * 0.2f) * UINT16_MAX);
+      control->motor_pwm.m3 = saturateUnsignedInt16((0.5f - cosf(real_counter / 1000.0f * 1 * 3.14159f * 1) * 0.2f) * UINT16_MAX);
+      control->motor_pwm.m4 = saturateUnsignedInt16((0.5f + cosf(real_counter / 1000.0f * 4 * 3.14159f * 1) * 0.2f) * UINT16_MAX);
+      control->motor_pwm.m1 = saturateUnsignedInt16((0.5f - cosf(real_counter / 1000.0f * 3 * 3.14159f * 1) * 0.2f) * UINT16_MAX);
+      real_counter++;
+      return;
+    } else {
+      if (real_counter >= 1000) {
+        real_counter = -3000;
+        return;
+      }
+    }
+  }
 
-  // if (real_counter >= 900 && real_counter < 1300) {
-  //   control->controlMode = controlModeDirect;
-  //   control->motor_pwm.m1 = 0;
-  //   control->motor_pwm.m2 = param_m4_;
-  //   control->motor_pwm.m3 = 0;
-  //   control->motor_pwm.m4 = param_m4_;
-  //   real_counter++;
-  //   return;
-  // } else {
-  //   if (real_counter >= 1000) {
-  //     real_counter = -3000;
-  //     return;
-  //   }
-  // }
+  if (maneuver == 2) {
+    if (real_counter >= 900 && real_counter < 1100) {
+      control->controlMode = controlModeDirect;
+      control->motor_pwm.m1 = saturateUnsignedInt16((0.5f + cosf(real_counter / 1000.0f * 2 * 3.14159f * 1) * 0.2f) * UINT16_MAX);
+      control->motor_pwm.m2 = saturateUnsignedInt16((0.5f - cosf(real_counter / 1000.0f * 1 * 3.14159f * 1) * 0.2f) * UINT16_MAX);
+      control->motor_pwm.m3 = saturateUnsignedInt16((0.5f + cosf(real_counter / 1000.0f * 4 * 3.14159f * 1) * 0.2f) * UINT16_MAX);
+      control->motor_pwm.m4 = saturateUnsignedInt16((0.5f - cosf(real_counter / 1000.0f * 3 * 3.14159f * 1) * 0.2f) * UINT16_MAX);
+      real_counter++;
+      return;
+    } else {
+      if (real_counter >= 1000) {
+        real_counter = -3000;
+        return;
+      }
+    }
+  }
+
+  if (maneuver == 3) {
+    if (real_counter >= 900 && real_counter < 1300) {
+      control->controlMode = controlModeDirect;
+      control->motor_pwm.m1 = 60000;
+      control->motor_pwm.m2 = 20000;
+      control->motor_pwm.m3 = 60000;
+      control->motor_pwm.m4 = 20000;
+      real_counter++;
+      return;
+    } else {
+      if (real_counter >= 1000) {
+        real_counter = -3000;
+        return;
+      }
+    }
+  }
+
   if (counter == 0) {
     // rotate the input buffer - use signed int to avoid infinite loop
     for (int16_t i = 5 * 15 - 1; i >= 0; i--) {
@@ -179,3 +203,12 @@ PARAM_GROUP_START(pwm)
 PARAM_ADD(PARAM_UINT16 | PARAM_PERSISTENT, pwm_m4, &param_m4_)
 
 PARAM_GROUP_STOP(pwm)
+
+
+PARAM_GROUP_START(maneuver)
+/**
+ * @brief Proportional gain for the PID roll controller
+ */
+PARAM_ADD(PARAM_UINT16 | PARAM_PERSISTENT, maneuver, &maneuver)
+
+PARAM_GROUP_STOP(maneuver)
