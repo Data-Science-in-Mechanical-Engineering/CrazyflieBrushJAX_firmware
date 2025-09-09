@@ -36,6 +36,8 @@ static inline int16_t saturateUnsignedInt16(float in)
     return (uint16_t) in;
 }
 
+#define SIMPLE_CONTROLLER 1
+
 
 void controllerNNInit(const float updateDt)
 {
@@ -94,9 +96,15 @@ void controllerNN(control_t *control,
     }
 
     // position
-    input[0] = state->position.x - setpoint->position.x;
-    input[1] = state->position.y - setpoint->position.y;
-    input[2] = state->position.z - (setpoint->position.z - 1.0f);
+    #if SIMPLE_CONTROLLER
+      input[0] = state->position.x - setpoint->position.x;
+      input[1] = state->position.y - setpoint->position.y;
+      input[2] = state->position.z - (setpoint->position.z - 1.0f);
+    #else
+      input[0] = state->position.x;
+      input[1] = state->position.y;
+      input[2] = state->position.z;
+    #endif
 
     // velocity
     input[3] = state->velocity.x;
@@ -123,9 +131,15 @@ void controllerNN(control_t *control,
     input[13] = sensors->gyro.y * 3.1415926535f / 180.0f;
     input[14] = sensors->gyro.z * 3.1415926535f / 180.0f;
 
-    input[NUM_NN_INPUTS-4] = 0.0f;  //setpoint->position.x;
-    input[NUM_NN_INPUTS-3] = 0.0f; //setpoint->position.y;
-    input[NUM_NN_INPUTS-2] = 1.0f; //setpoint->position.z;
+    #if SIMPLE_CONTROLLER
+      input[NUM_NN_INPUTS-4] = 0.0f;
+      input[NUM_NN_INPUTS-3] = 0.0f;
+      input[NUM_NN_INPUTS-2] = 1.0f;
+    #else
+      input[NUM_NN_INPUTS-4] = setpoint->position.x;
+      input[NUM_NN_INPUTS-3] = setpoint->position.y;
+      input[NUM_NN_INPUTS-2] = setpoint->position.z;
+    #endif
 
     input[NUM_NN_INPUTS-1] = 4.2f / supplyVoltage; // 4.2f / supplyVoltage;
 
